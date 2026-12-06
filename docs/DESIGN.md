@@ -102,7 +102,7 @@ Supabase는 새 테이블에 `anon`, `authenticated` 권한을 기본으로 주�
 
 - 승인 조건의 세부(R-11)
   - 최상급 낱말을 본문과 선택지 모두에서 찾는다. 있으면 `criterion`이 공백이 아니어야 한다.
-  - `evidence`가 공백이 아니고, 대회 자료에 그대로 들어 있어야 한다(앞뒤 공백만 무시).
+  - `evidence`가 공백이 아니고, 대회 자료에 그대로 들어 있어야 한다(근거와 자료 모두 공백 묶음을 한 칸으로 줄인 뒤 비교. 여러 줄에 걸친 문장을 붙여 넣어도 승인되게 함. 2026-12-07 PLAN 작성 때 구체화).
   - `evidence_source`가 공백이 아니어야 한다.
   - 선택지 4개를 앞뒤 공백을 없앤 뒤 비교해 모두 달라야 한다.
 - 순위: `rank() over (order by score desc, elapsed asc)`, `elapsed = floor(extract(epoch from submitted_at - started_at))`. 같은 점수, 같은 초는 같은 순위가 되고 다음 순위는 건너뛴다.
