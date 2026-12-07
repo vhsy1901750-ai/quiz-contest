@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resultFromError } from '@/lib/rpc';
-import { generateDrafts } from '@/lib/ai';
+import { aiFailureReason, generateDrafts } from '@/lib/ai';
 
 export type ActionResult = { result: string; ok: boolean };
 
@@ -74,8 +74,10 @@ export async function aiDraft(contestId: string): Promise<ActionResult> {
   let drafts;
   try {
     drafts = await generateDrafts(text);
-  } catch {
-    return { result: AI_FAIL, ok: false };
+  } catch (e) {
+    const reason = aiFailureReason(e);
+    console.error(`AI 초안 실패: ${reason}`);
+    return { result: `${AI_FAIL} (원인: ${reason})`, ok: false };
   }
   let saved = 0;
   for (const d of drafts) {

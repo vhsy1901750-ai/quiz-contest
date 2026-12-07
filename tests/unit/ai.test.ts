@@ -1,7 +1,7 @@
 // 2026-12-07 22:52 KST
 // AI 초안 응답 해석과 실패 처리(PRD R-13, 강의 6장 실패 처리)
 import { expect, test } from 'vitest';
-import { generateDrafts, parseDrafts } from '@/lib/ai';
+import { aiFailureReason, generateDrafts, parseDrafts } from '@/lib/ai';
 
 const good = {
   body: '한라산의 높이는?',
@@ -60,4 +60,23 @@ test('generateDrafts throws on timeout', async () => {
 
 test('generateDrafts throws when reply has no usable draft', async () => {
   await expect(generateDrafts('자료', { apiKey: 'k', model: 'm', fetchImpl: okFetch('{"questions":[]}') })).rejects.toThrow();
+});
+
+test('aiFailureReason explains the cause without secrets', async () => {
+  const reasonOf = async (opts: Parameters<typeof generateDrafts>[1]) => {
+    try {
+      await generateDrafts('자료', opts);
+      return 'no error';
+    } catch (e) {
+      return aiFailureReason(e);
+    }
+  };
+  expect(await reasonOf({ apiKey: '', model: 'm', fetchImpl: okFetch('[]') })).toBe('키 설정 없음');
+  const status = (s: number) => (async () => new Response('x', { status: s })) as unknown as typeof fetch;
+  expect(await reasonOf({ apiKey: 'k', model: 'm', fetchImpl: status(401) })).toBe('키가 올바르지 않음(401)');
+  expect(await reasonOf({ apiKey: 'k', model: 'm', fetchImpl: status(402) })).toBe('잔액 부족(402)');
+  expect(await reasonOf({ apiKey: 'k', model: 'm', fetchImpl: status(429) })).toBe('요청 한도 초과(429)');
+  expect(await reasonOf({ apiKey: 'k', model: 'm', fetchImpl: status(404) })).toBe('AI 서비스 오류(404)');
+  expect(await reasonOf({ apiKey: 'k', model: 'm', fetchImpl: okFetch('{"questions":[]}') })).toBe('AI 응답에 쓸 수 있는 초안 없음');
+  expect(aiFailureReason(new Error('aborted'))).toBe('시간 초과 또는 연결 오류');
 });

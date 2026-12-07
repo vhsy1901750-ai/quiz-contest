@@ -42,6 +42,22 @@ export function parseDrafts(raw: string): Draft[] {
   return out;
 }
 
+/** 실패 원인을 화면용 짧은 글로 바꾼다. 키 값이나 응답 본문은 담지 않는다. */
+export function aiFailureReason(err: unknown): string {
+  const msg = err instanceof Error ? err.message : '';
+  if (msg === 'OPENROUTER_API_KEY 없음') return '키 설정 없음';
+  if (msg === '쓸 수 있는 초안 없음') return 'AI 응답에 쓸 수 있는 초안 없음';
+  const http = /^오픈라우터 HTTP (\d{3})$/.exec(msg);
+  if (http) {
+    const s = Number(http[1]);
+    if (s === 401 || s === 403) return `키가 올바르지 않음(${s})`;
+    if (s === 402) return '잔액 부족(402)';
+    if (s === 429) return '요청 한도 초과(429)';
+    return `AI 서비스 오류(${s})`;
+  }
+  return '시간 초과 또는 연결 오류';
+}
+
 const SYSTEM = [
   '너는 퀴즈 출제 도우미다. 사용자가 준 자료만 근거로 한국어 4지선다 문항을 3~5개 만든다.',
   '반드시 JSON 하나만 출력한다: {"questions":[{"body":"...","choices":["","","",""],"correct_choice":1,"criterion":"","evidence":"..."}]}',
