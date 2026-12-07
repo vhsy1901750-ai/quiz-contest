@@ -1,0 +1,25 @@
+﻿# 채점 순서 실시간 점검(배포 앱) 출력 원문
+대상: https://quiz-contest-sage.vercel.app (배포판 build-sha e322ce1, 시험 중 DB에 마이그레이션 0006 적용)
+명령: BASE_URL=https://quiz-contest-sage.vercel.app npx playwright test tests/e2e/grading-flow.spec.ts
+② 줄의 question-unapprove는 승인 취소 단추에 붙인 의도한 이름(공고 2.6.5 「승인 취소 단추를 두면 다른 표지를 붙임」)
+
+git: e322ce1 docs: README, 채점용 계정 스크립트, 보안 리뷰어 에이전트, rls-audit 스킬, check-testids 명령
+start: 2026-12-07 23:33:00
+end: 2026-12-07 23:47:11
+
+[외부인 첫 화면] ① login-email, login-password, login-submit, login-github, build-sha, submitter | ② 없음
+[출제자 첫 화면] ① logout, contest-new, build-sha, submitter | ② 없음
+[대회 열기] ① contest-title, contest-starts, contest-ends, contest-save, source-text, build-sha, submitter | ② 없음
+[출제자 대회 화면(시작 전)] ① question-body, question-choice-1, question-choice-2, question-choice-3, question-choice-4, question
+-correct, question-save, source-text, source-save, ai-draft, question-criterion, question-evidence, question-evidence-s
+ource, result, build-sha, submitter | ② question-unapprove
+[응시 화면] ① attempt-question, answer-choice, submit-answers, build-sha, submitter | ② 없음
+[응시자1 대회 화면(제출 뒤)] ① my-answers, my-score, my-answer-row, my-choice, leaderboard-row, rank, name, score, elapsed, build
+-sha, submitter | ② 없음
+[외부인 대회 화면] ① leaderboard-row, rank, name, score, elapsed, build-sha, submitter | ② 없음
+[응시자1 대회 화면(공개 뒤)] ① my-answers, my-score, my-answer-row, my-choice, correct-choice, leaderboard-row, rank, name, score
+, elapsed, build-sha, submitter | ② 없음
+  1 passed (14.1m)
+
+
+

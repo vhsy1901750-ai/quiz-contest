@@ -88,6 +88,7 @@ test('ai-draft either creates drafts or shows 실패 and points to the manual fo
   const result = page.getByTestId('result');
   await expect(result).toHaveText(/^(실패|완료)/, { timeout: 40_000 });
   const text = (await result.textContent()) ?? '';
+  console.log(`AI result: ${text}`);
   if (text.startsWith('실패')) {
     await expect(result).toContainText('문항 넣기');
     await expect(page.getByTestId('question-body')).toBeVisible();
