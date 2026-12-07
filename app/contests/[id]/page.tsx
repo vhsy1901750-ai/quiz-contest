@@ -8,6 +8,8 @@ import { contestState, revealAt, type Contest } from '@/lib/contest';
 import { createClient, getSessionProfile } from '@/lib/supabase/server';
 import { formatKst } from '@/lib/time';
 import { aiDraft } from './actions';
+import StartAttempt from '@/components/player/StartAttempt';
+import MyAnswers, { type MyResult } from '@/components/player/MyAnswers';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -34,6 +36,23 @@ export default async function ContestPage({ params }: PageProps<'/contests/[id]'
     owner = { questions: (q.data ?? []) as SetterQuestion[], source: (s.data as string) ?? '', attempts: (a.data ?? []) as SetterAttempt[] };
   }
 
+  // 응시자: 내 응시 상태에 따라 시작 단추, 이어 풀기, 내 답안 가운데 하나를 보인다.
+  let player: { attempt: { id: string; submitted_at: string | null } | null; result: MyResult | null } | null = null;
+  if (session?.profile?.role === 'player') {
+    const { data: attempt } = await supabase
+      .from('qz_attempts')
+      .select('id, submitted_at')
+      .eq('contest_id', id)
+      .eq('player_id', session.userId)
+      .maybeSingle();
+    let result: MyResult | null = null;
+    if (attempt?.submitted_at) {
+      const { data: r } = await supabase.rpc('qz_my_result', { p_contest_id: id });
+      result = (r as MyResult | null) ?? null;
+    }
+    player = { attempt: attempt ?? null, result };
+  }
+
   return (
     <div className="space-y-6">
       <Link href="/" className="underline">
@@ -57,6 +76,25 @@ export default async function ContestPage({ params }: PageProps<'/contests/[id]'
           <AttemptList rows={owner.attempts} />
         </>
       )}
+
+      {player && (
+        <section className="space-y-2">
+          {player.attempt === null ? (
+            state === '진행 중' ? (
+              <StartAttempt contestId={id} />
+            ) : (
+              <p>{state === '시작 전' ? '아직 시작하지 않은 대회입니다.' : '끝난 대회라 응시할 수 없습니다.'}</p>
+            )
+          ) : player.attempt.submitted_at === null ? (
+            <Link href={`/contests/${id}/attempt`} className="inline-block rounded bg-black px-4 py-2 text-white">
+              이어 풀기
+            </Link>
+          ) : (
+            player.result && <MyAnswers r={player.result} />
+          )}
+        </section>
+      )}
+      {!session && <p className="text-sm">로그인하면 응시할 수 있습니다. 순위표는 누구나 볼 수 있습니다.</p>}
 
       <Leaderboard rows={((board ?? []) as LeaderRow[]).map((r) => ({ ...r, rank: Number(r.rank) }))} />
     </div>

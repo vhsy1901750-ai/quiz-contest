@@ -68,8 +68,8 @@ test('text input with +09:00 offset is accepted too', async ({ page }) => {
   const ends = new Date(starts.getTime() + 6 * 60_000);
   // 채점 프로그램이 글 칸에 넣는 형식. datetime-local 칸에는 이 값을 직접 넣을 수 없으므로 폼 값을 바꿔 보낸다.
   await page.getByTestId('contest-title').fill('오프셋 대회');
-  await page.getByTestId('contest-starts').evaluate((el, v) => el.setAttribute('type', 'text') || ((el as HTMLInputElement).value = v), `${kstLocal(starts)}:00+09:00`);
-  await page.getByTestId('contest-ends').evaluate((el, v) => el.setAttribute('type', 'text') || ((el as HTMLInputElement).value = v), `${kstLocal(ends)}:00+09:00`);
+  await page.getByTestId('contest-starts').evaluate((el, v) => { el.setAttribute('type', 'text'); (el as HTMLInputElement).value = v; }, `${kstLocal(starts)}:00+09:00`);
+  await page.getByTestId('contest-ends').evaluate((el, v) => { el.setAttribute('type', 'text'); (el as HTMLInputElement).value = v; }, `${kstLocal(ends)}:00+09:00`);
   await page.getByTestId('contest-save').click();
   await page.waitForURL(/\/contests\/[0-9a-f-]{36}$/);
   const { data } = await admin().from('qz_contests').select('starts_at').eq('id', page.url().split('/').pop()!).single();

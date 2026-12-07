@@ -2,6 +2,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resultFromError } from '@/lib/rpc';
 import { generateDrafts } from '@/lib/ai';
@@ -97,4 +98,39 @@ export async function aiDraft(contestId: string): Promise<ActionResult> {
 export async function deleteQuestion(contestId: string, questionId: string): Promise<ActionResult> {
   if (!UUID.test(contestId) || !UUID.test(questionId)) return bad();
   return call(contestId, 'qz_delete_question', { p_question_id: questionId }, '삭제: 문항을 지웠습니다.');
+}
+
+/** 새 응시를 시작하고 응시 화면으로 보낸다. 막히면 result에 「막힘」. */
+export async function startAttempt(contestId: string): Promise<ActionResult> {
+  if (!UUID.test(contestId)) return bad();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('qz_start_attempt', { p_contest_id: contestId });
+  if (error) return { result: resultFromError(error), ok: false };
+  redirect(`/contests/${contestId}/attempt`);
+}
+
+/** 응시 화면을 벗어난 횟수를 1 늘린다. 실패하면 null. */
+export async function recordLeave(attemptId: string): Promise<number | null> {
+  if (!UUID.test(attemptId)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('qz_record_leave', { p_attempt_id: attemptId });
+  return error ? null : (data as number);
+}
+
+/** 답안 제출. answers: {문항 id: 섞기 전 선택지 번호 1~4}. */
+export async function submitAttempt(contestId: string, attemptId: string, answers: Record<string, number>): Promise<ActionResult> {
+  if (!UUID.test(contestId) || !UUID.test(attemptId) || typeof answers !== 'object' || answers === null) return bad();
+  const clean: Record<string, number> = {};
+  for (const [k, v] of Object.entries(answers)) {
+    if (!UUID.test(k) || !Number.isInteger(v) || v < 1 || v > 4) return bad();
+    clean[k] = v;
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('qz_submit_attempt', { p_attempt_id: attemptId, p_answers: clean });
+  if (error) return { result: resultFromError(error), ok: false };
+  revalidatePath(`/contests/${contestId}`);
+  const row = (data as { score: number; is_late: boolean }[])[0];
+  return row.is_late
+    ? { result: '지각: 제한 시간(5분)이 지나 낸 답안이라 0점으로 기록했습니다. 순위표에는 오르지 않습니다.', ok: true }
+    : { result: `제출: 답안을 냈습니다. 점수는 ${row.score}점입니다.`, ok: true };
 }
