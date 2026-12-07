@@ -4,6 +4,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { resultFromError } from '@/lib/rpc';
+import { generateDrafts } from '@/lib/ai';
 
 export type ActionResult = { result: string; ok: boolean };
 
@@ -53,6 +54,44 @@ export async function approveQuestion(contestId: string, questionId: string): Pr
 export async function unapproveQuestion(contestId: string, questionId: string): Promise<ActionResult> {
   if (!UUID.test(contestId) || !UUID.test(questionId)) return bad();
   return call(contestId, 'qz_unapprove_question', { p_question_id: questionId }, '취소: 승인을 취소했습니다.');
+}
+
+const AI_FAIL = '실패: AI 초안을 만들지 못했습니다. 아래 「문항 넣기」 칸에 문항을 직접 넣어 주세요.';
+
+/** 대회 자료로 AI 초안을 만든다. 초안은 승인 전이며, 근거의 출처는 출제자가 채운다. */
+export async function aiDraft(contestId: string): Promise<ActionResult> {
+  if (!UUID.test(contestId)) return bad();
+  const supabase = await createClient();
+  const { data: source, error } = await supabase.rpc('qz_get_source', { p_contest_id: contestId });
+  if (error) return { result: resultFromError(error), ok: false };
+  const { data: c } = await supabase.from('qz_contests').select('starts_at').eq('id', contestId).single();
+  if (!c || Date.now() >= new Date(c.starts_at).getTime()) {
+    return { result: '막힘: 시작한 대회에는 초안을 만들 수 없습니다.', ok: false };
+  }
+  const text = String(source ?? '');
+  if (!text.trim() || text.length > 20000) return { result: `${AI_FAIL} (자료가 비었거나 너무 깁니다.)`, ok: false };
+  let drafts;
+  try {
+    drafts = await generateDrafts(text);
+  } catch {
+    return { result: AI_FAIL, ok: false };
+  }
+  let saved = 0;
+  for (const d of drafts) {
+    const { error: e } = await supabase.rpc('qz_add_question', {
+      p_contest_id: contestId,
+      p_body: d.body,
+      p_choices: d.choices,
+      p_correct_choice: d.correct_choice,
+      p_criterion: d.criterion,
+      p_evidence: d.evidence,
+      p_evidence_source: '',
+    });
+    if (!e) saved += 1;
+  }
+  if (saved === 0) return { result: AI_FAIL, ok: false };
+  revalidatePath(`/contests/${contestId}`);
+  return { result: `완료: AI 초안 ${saved}개를 만들었습니다. 근거의 출처를 채우고 내용을 확인한 뒤 승인해 주세요.`, ok: true };
 }
 
 export async function deleteQuestion(contestId: string, questionId: string): Promise<ActionResult> {

@@ -79,6 +79,23 @@ test('result element is unique on the contest page', async ({ page }) => {
   await expect(page.getByTestId('result')).toHaveCount(1);
 });
 
+test('ai-draft either creates drafts or shows 실패 and points to the manual form', async ({ page }) => {
+  const s = await createUser('setter', 'AI출제자');
+  const { id } = await createContest(s.id);
+  await login(page, s);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('ai-draft').click();
+  const result = page.getByTestId('result');
+  await expect(result).toHaveText(/^(실패|완료)/, { timeout: 40_000 });
+  const text = (await result.textContent()) ?? '';
+  if (text.startsWith('실패')) {
+    await expect(result).toContainText('문항 넣기');
+    await expect(page.getByTestId('question-body')).toBeVisible();
+  } else {
+    await expect(page.getByTestId('question-approve').first()).toBeVisible();
+  }
+});
+
 test('after start, question form and approve buttons are hidden', async ({ page }) => {
   const s = await createUser('setter', '시작출제자');
   const { id } = await createContest(s.id, { startsInMin: -1, approved: 5, drafts: 1 });

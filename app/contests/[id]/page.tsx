@@ -7,6 +7,7 @@ import SetterPanel, { type SetterQuestion } from '@/components/setter/SetterPane
 import { contestState, revealAt, type Contest } from '@/lib/contest';
 import { createClient, getSessionProfile } from '@/lib/supabase/server';
 import { formatKst } from '@/lib/time';
+import { aiDraft } from './actions';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -52,7 +53,7 @@ export default async function ContestPage({ params }: PageProps<'/contests/[id]'
 
       {owner && (
         <>
-          <SetterPanel contestId={id} started={state !== '시작 전'} source={owner.source} questions={owner.questions} />
+          <SetterPanel contestId={id} started={state !== '시작 전'} source={owner.source} questions={owner.questions} aiDraft={aiDraft} />
           <AttemptList rows={owner.attempts} />
         </>
       )}
