@@ -31,6 +31,41 @@ export async function deleteUsers(): Promise<void> {
   while (created.length) await a.auth.admin.deleteUser(created.pop()!);
 }
 
+export const SOURCE = '한라산은 남한에서 가장 높은 산이다.\n높이는 1947미터이다. 백록담은 한라산 정상의 화구호이다.';
+
+/** admin으로 대회를 만든다. startsInMin이 음수면 이미 시작한 대회. approved개 승인 문항과 drafts개 초안을 넣는다. */
+export async function createContest(
+  setterId: string,
+  o: { title?: string; startsInMin?: number; durationMin?: number; approved?: number; drafts?: number } = {},
+): Promise<{ id: string; questionIds: string[] }> {
+  const { title = '화면 시험 대회', startsInMin = 30, durationMin = 60, approved = 0, drafts = 0 } = o;
+  const a = admin();
+  const starts = new Date(Date.now() + startsInMin * 60_000);
+  const { data: c, error } = await a
+    .from('qz_contests')
+    .insert({ setter_id: setterId, title, starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + durationMin * 60_000).toISOString() })
+    .select('id')
+    .single();
+  if (error) throw error;
+  await a.from('qz_contest_sources').insert({ contest_id: c.id, source_text: SOURCE });
+  const rows = Array.from({ length: approved + drafts }, (_, i) => ({
+    contest_id: c.id,
+    body: `준비 문항 ${i + 1}`,
+    choices: [`가${i}`, `나${i}`, `다${i}`, `라${i}`],
+    correct_choice: (i % 4) + 1,
+    approved: i < approved,
+    evidence: '높이는 1947미터이다.',
+    evidence_source: '시험 자료',
+  }));
+  let questionIds: string[] = [];
+  if (rows.length) {
+    const { data: qs, error: e2 } = await a.from('qz_questions').insert(rows).select('id');
+    if (e2) throw e2;
+    questionIds = qs!.map((q) => q.id);
+  }
+  return { id: c.id, questionIds };
+}
+
 /** 한국 시각 datetime-local 값(YYYY-MM-DDTHH:mm). */
 export function kstLocal(d: Date): string {
   return new Intl.DateTimeFormat('sv-SE', {
