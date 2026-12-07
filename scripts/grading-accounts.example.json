@@ -1,0 +1,7 @@
+[
+  { "email": "haewoong150+setter1@gmail.com", "password": "여기에 쪽지의 비밀번호", "display_name": "출제자1", "role": "setter" },
+  { "email": "haewoong150+setter2@gmail.com", "password": "여기에 쪽지의 비밀번호", "display_name": "출제자2", "role": "setter" },
+  { "email": "haewoong150+player1@gmail.com", "password": "여기에 쪽지의 비밀번호", "display_name": "응시자1", "role": "player" },
+  { "email": "haewoong150+player2@gmail.com", "password": "여기에 쪽지의 비밀번호", "display_name": "응시자2", "role": "player" },
+  { "email": "haewoong150+player3@gmail.com", "password": "여기에 쪽지의 비밀번호", "display_name": "응시자3", "role": "player" }
+]
