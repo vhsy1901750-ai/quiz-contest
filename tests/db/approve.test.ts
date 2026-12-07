@@ -138,3 +138,49 @@ test('approve/unapprove/update/delete after start are blocked', async () => {
   expectBlocked(await setter.client.rpc('qz_delete_question', { p_question_id: questionIds[0] }));
   expect(await isApproved(questionIds[0])).toBe(true);
 });
+
+// 보안 리뷰어 지적(2026-12-07) 재현 시험
+test('review #1: saving a source that drops an approved question evidence is blocked', async () => {
+  const { data: cid } = await setter.client.rpc('qz_create_contest', {
+    p_title: '자료 바꾸기', p_starts_at: inMin(60), p_ends_at: inMin(120), p_source_text: SOURCE,
+  });
+  const id = await add({}, cid as string);
+  expect((await approve(id)).error).toBeNull();
+  expectBlocked(await setter.client.rpc('qz_save_source', { p_contest_id: cid, p_source_text: '전혀 다른 글' }));
+  const { data } = await admin().from('qz_contest_sources').select('source_text').eq('contest_id', cid).single();
+  expect(data!.source_text).toBe(SOURCE);
+});
+
+test('review #1: saving a source that still contains approved evidence is allowed', async () => {
+  const { data: cid } = await setter.client.rpc('qz_create_contest', {
+    p_title: '자료 늘리기', p_starts_at: inMin(60), p_ends_at: inMin(120), p_source_text: SOURCE,
+  });
+  await approve(await add({}, cid as string));
+  expect((await setter.client.rpc('qz_save_source', { p_contest_id: cid, p_source_text: `${SOURCE}\n덧붙인 문장이다.` })).error).toBeNull();
+});
+
+test('review #2: zero-width characters do not count as filled criterion or evidence_source', async () => {
+  const sup = await add({
+    p_body: '남한에서 가장 높은 산은?', p_choices: ['한라산', '지리산', '설악산', '덕유산'],
+    p_criterion: '​', p_evidence: '한라산은 남한에서 가장 높은 산이다.',
+  });
+  expectBlocked(await approve(sup));
+  const src = await add({ p_evidence_source: '​﻿' });
+  expectBlocked(await approve(src));
+});
+
+test('review #2: evidence shorter than 5 characters is blocked', async () => {
+  const id = await add({ p_evidence: '이다.' });
+  expectBlocked(await approve(id));
+});
+
+test('review #3: a contest holds at most 100 questions', async () => {
+  const { data: cid } = await setter.client.rpc('qz_create_contest', {
+    p_title: '문항 한도', p_starts_at: inMin(60), p_ends_at: inMin(120), p_source_text: SOURCE,
+  });
+  const rows = Array.from({ length: 100 }, (_, i) => ({
+    contest_id: cid, body: `채움 ${i}`, choices: ['a', 'b', 'c', 'd'], correct_choice: 1,
+  }));
+  await admin().from('qz_questions').insert(rows);
+  expectBlocked(await setter.client.rpc('qz_add_question', { p_contest_id: cid, ...good }));
+});
