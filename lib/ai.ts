@@ -70,6 +70,7 @@ export async function generateDrafts(
           { role: 'user', content: `자료:\n${sourceText}` },
         ],
         temperature: 0.3,
+        max_tokens: 3000,
       }),
       signal: controller.signal,
     });

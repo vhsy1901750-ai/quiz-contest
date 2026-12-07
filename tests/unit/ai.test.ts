@@ -28,7 +28,7 @@ test('parseDrafts returns [] for non-JSON', () => {
 });
 
 test('parseDrafts fills missing criterion and evidence with empty text and caps at 10', () => {
-  const { criterion: _c, evidence: _e, ...bare } = good;
+  const bare = { body: good.body, choices: good.choices, correct_choice: good.correct_choice };
   const many = Array.from({ length: 12 }, () => bare);
   const out = parseDrafts(JSON.stringify(many));
   expect(out).toHaveLength(10);
