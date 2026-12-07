@@ -5,10 +5,14 @@ import { admin, anon, cleanupUsers, expectBlocked, makeStartedContest, makeUser,
 
 let setter: TestUser;
 let setter2: TestUser;
+let player: TestUser;
+let player2: TestUser;
 
 beforeAll(async () => {
   setter = await makeUser('setter');
   setter2 = await makeUser('setter');
+  player = await makeUser('player', '시험응시자');
+  player2 = await makeUser('player');
 });
 afterAll(cleanupUsers);
 
@@ -36,7 +40,7 @@ async function playAndSubmit(p: TestUser, contestId: string, answers: (qs: strin
 test('leaderboard excludes late and unsubmitted, ties share rank (1,1,3), floor seconds', async () => {
   const { contestId } = await makeStartedContest(setter.id, { startedMinutesAgo: 30 });
   const [a, b, c, late, none] = await Promise.all(
-    ['동점갑', '동점을', '셋째', '지각자', '미제출'].map((n) => makeUser('player', n)),
+    ['동점갑', '동점을', '셋째', '지각자', '미제출'].map((n) => makeUser('player', n, false)),
   );
   await insertAttempt(contestId, a.id, { startedAgo: 600, elapsed: 100.2, score: 5, late: false });
   await insertAttempt(contestId, b.id, { startedAgo: 600, elapsed: 100.9, score: 5, late: false });
@@ -57,7 +61,7 @@ test('leaderboard excludes late and unsubmitted, ties share rank (1,1,3), floor 
 
 test('leaderboard: higher score first, then shorter time', async () => {
   const { contestId } = await makeStartedContest(setter.id, { startedMinutesAgo: 30 });
-  const [fast, slow] = await Promise.all([makeUser('player', '빠름'), makeUser('player', '느림')]);
+  const [fast, slow] = await Promise.all([makeUser('player', '빠름', false), makeUser('player', '느림', false)]);
   await insertAttempt(contestId, slow.id, { startedAgo: 600, elapsed: 200, score: 3, late: false });
   await insertAttempt(contestId, fast.id, { startedAgo: 600, elapsed: 30, score: 3, late: false });
   const { data } = await anon().rpc('qz_leaderboard', { p_contest_id: contestId });
@@ -66,14 +70,14 @@ test('leaderboard: higher score first, then shorter time', async () => {
 
 test('leaderboard has only rank, display_name, score, elapsed', async () => {
   const { contestId } = await makeStartedContest(setter.id);
-  const p = await makeUser('player');
+  const p = player;
   await insertAttempt(contestId, p.id, { startedAgo: 100, elapsed: 10, score: 1, late: false });
   const { data } = await anon().rpc('qz_leaderboard', { p_contest_id: contestId });
   expect(Object.keys((data as object[])[0]).sort()).toEqual(['display_name', 'elapsed', 'rank', 'score']);
 });
 
 test('my_result hides correct answers before reveal and shows them after', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds, correct } = await makeStartedContest(setter.id, { startedMinutesAgo: 10 });
   await playAndSubmit(p, contestId, (qs, c) => ({ [qs[0]]: c[qs[0]], [qs[1]]: (c[qs[1]] % 4) + 1 }), questionIds, correct);
 
@@ -93,22 +97,22 @@ test('my_result hides correct answers before reveal and shows them after', async
 });
 
 test('my_result is null for a player who did not attempt, blocked for anon', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id);
   expect((await p.client.rpc('qz_my_result', { p_contest_id: contestId })).data).toBeNull();
   expect((await anon().rpc('qz_my_result', { p_contest_id: contestId })).error).not.toBeNull();
 });
 
 test('my_result returns only my own attempt', async () => {
-  const p = await makeUser('player');
-  const other = await makeUser('player');
+  const p = player;
+  const other = player2;
   const { contestId, questionIds, correct } = await makeStartedContest(setter.id);
   await playAndSubmit(p, contestId, () => ({}), questionIds, correct);
   expect((await other.client.rpc('qz_my_result', { p_contest_id: contestId })).data).toBeNull();
 });
 
 test('attempt_view lists shuffled questions without correct answers', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id);
   const { data: id } = await p.client.rpc('qz_start_attempt', { p_contest_id: contestId });
   const { data, error } = await p.client.rpc('qz_attempt_view', { p_attempt_id: id });
@@ -128,8 +132,8 @@ test('attempt_view lists shuffled questions without correct answers', async () =
 });
 
 test('attempt_view of another player is blocked', async () => {
-  const p = await makeUser('player');
-  const other = await makeUser('player');
+  const p = player;
+  const other = player2;
   const { contestId } = await makeStartedContest(setter.id);
   const { data: id } = await p.client.rpc('qz_start_attempt', { p_contest_id: contestId });
   expectBlocked(await other.client.rpc('qz_attempt_view', { p_attempt_id: id }));
@@ -137,7 +141,7 @@ test('attempt_view of another player is blocked', async () => {
 });
 
 test('setter_questions and get_source: owner only', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id, { approved: 5, drafts: 1 });
   const own = await setter.client.rpc('qz_setter_questions', { p_contest_id: contestId });
   expect(own.error).toBeNull();
@@ -152,14 +156,14 @@ test('setter_questions and get_source: owner only', async () => {
 });
 
 test('setter_attempts shows leave_count to owner only, without emails', async () => {
-  const p = await makeUser('player', '이탈자');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id);
   const { data: id } = await p.client.rpc('qz_start_attempt', { p_contest_id: contestId });
   await p.client.rpc('qz_record_leave', { p_attempt_id: id });
   const { data, error } = await setter.client.rpc('qz_setter_attempts', { p_contest_id: contestId });
   expect(error).toBeNull();
   expect(data).toHaveLength(1);
-  expect(data[0].display_name).toBe('이탈자');
+  expect(data[0].display_name).toBe('시험응시자');
   expect(data[0].leave_count).toBe(1);
   expect(JSON.stringify(data)).not.toContain('@');
   expectBlocked(await setter2.client.rpc('qz_setter_attempts', { p_contest_id: contestId }));

@@ -4,9 +4,13 @@ import { afterAll, beforeAll, expect, test } from 'vitest';
 import { admin, cleanupUsers, expectBlocked, makeStartedContest, makeUser, type TestUser } from './helpers';
 
 let setter: TestUser;
+let player: TestUser;
+let player2: TestUser;
 
 beforeAll(async () => {
   setter = await makeUser('setter');
+  player = await makeUser('player');
+  player2 = await makeUser('player');
 });
 afterAll(cleanupUsers);
 
@@ -28,7 +32,7 @@ test('setter cannot start attempt', async () => {
 });
 
 test('cannot start before start time or after end time', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId: future } = await makeStartedContest(setter.id, { startedMinutesAgo: -10 });
   expectBlocked(await start(p, future));
   const { contestId: ended } = await makeStartedContest(setter.id, { startedMinutesAgo: 70, durationMinutes: 60 });
@@ -36,7 +40,7 @@ test('cannot start before start time or after end time', async () => {
 });
 
 test('cannot start with 4 or 21 approved questions', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId: four } = await makeStartedContest(setter.id, { approved: 4, drafts: 3 });
   expectBlocked(await start(p, four));
   const { contestId: many } = await makeStartedContest(setter.id, { approved: 21 });
@@ -44,14 +48,14 @@ test('cannot start with 4 or 21 approved questions', async () => {
 });
 
 test('second start blocked even without submit', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id);
   await started(p, contestId);
   expectBlocked(await start(p, contestId));
 });
 
 test('concurrent double start: exactly one succeeds', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id);
   const results = await Promise.all([start(p, contestId), start(p, contestId)]);
   expect(results.filter((r) => r.error === null)).toHaveLength(1);
@@ -60,7 +64,7 @@ test('concurrent double start: exactly one succeeds', async () => {
 });
 
 test('question_order holds every approved question once with a permutation of 1..4', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds } = await makeStartedContest(setter.id, { approved: 6, drafts: 2 });
   const id = await started(p, contestId);
   const { data } = await admin().from('qz_attempts').select('question_order').eq('id', id).single();
@@ -70,7 +74,7 @@ test('question_order holds every approved question once with a permutation of 1.
 });
 
 test('submit scores correct answers using original numbering and stores responses', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds, correct } = await makeStartedContest(setter.id);
   const id = await started(p, contestId);
   const answers: Record<string, number> = {};
@@ -86,7 +90,7 @@ test('submit scores correct answers using original numbering and stores response
 });
 
 test('submit with blanks counts blanks as wrong', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds, correct } = await makeStartedContest(setter.id);
   const id = await started(p, contestId);
   const { data } = await submit(p, id, { [questionIds[0]]: correct[questionIds[0]] });
@@ -94,7 +98,7 @@ test('submit with blanks counts blanks as wrong', async () => {
 });
 
 test('submit after 300s is late with score 0', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds, correct } = await makeStartedContest(setter.id, { startedMinutesAgo: 10 });
   const id = await started(p, contestId);
   await moveStart(id, 301);
@@ -104,7 +108,7 @@ test('submit after 300s is late with score 0', async () => {
 });
 
 test('submit after contest end but within 300s is on time', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds, correct } = await makeStartedContest(setter.id, { startedMinutesAgo: 5 });
   const id = await started(p, contestId);
   await moveStart(id, 120);
@@ -114,7 +118,7 @@ test('submit after contest end but within 300s is on time', async () => {
 });
 
 test('second submit blocked; concurrent double submit: one succeeds', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds } = await makeStartedContest(setter.id);
   const id = await started(p, contestId);
   const results = await Promise.all([submit(p, id, { [questionIds[0]]: 1 }), submit(p, id, { [questionIds[0]]: 2 })]);
@@ -125,7 +129,7 @@ test('second submit blocked; concurrent double submit: one succeeds', async () =
 });
 
 test('submit with question not in attempt or choice 5 is blocked', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId, questionIds } = await makeStartedContest(setter.id);
   const { questionIds: otherQs } = await makeStartedContest(setter.id);
   const id = await started(p, contestId);
@@ -137,8 +141,8 @@ test('submit with question not in attempt or choice 5 is blocked', async () => {
 });
 
 test('other player cannot submit or record leave on my attempt', async () => {
-  const p = await makeUser('player');
-  const thief = await makeUser('player');
+  const p = player;
+  const thief = player2;
   const { contestId, questionIds } = await makeStartedContest(setter.id);
   const id = await started(p, contestId);
   expectBlocked(await submit(thief, id, { [questionIds[0]]: 1 }));
@@ -147,7 +151,7 @@ test('other player cannot submit or record leave on my attempt', async () => {
 });
 
 test('record_leave increments until submit, then blocked', async () => {
-  const p = await makeUser('player');
+  const p = player;
   const { contestId } = await makeStartedContest(setter.id);
   const id = await started(p, contestId);
   expect((await p.client.rpc('qz_record_leave', { p_attempt_id: id })).data).toBe(1);

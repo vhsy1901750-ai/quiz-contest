@@ -22,8 +22,11 @@ export async function signedIn(email: string, password: string): Promise<Supabas
   return c;
 }
 
-/** role이 null이면 프로필 없이 만든다(역할 고르기 전 상태). */
-export async function makeUser(role: 'setter' | 'player' | null, name?: string): Promise<TestUser> {
+/**
+ * role이 null이면 프로필 없이 만든다(역할 고르기 전 상태).
+ * signIn=false면 로그인하지 않는다(Auth 로그인 횟수 제한을 아끼려고. client는 비로그인 상태).
+ */
+export async function makeUser(role: 'setter' | 'player' | null, name?: string, signIn = true): Promise<TestUser> {
   counter += 1;
   const email = `qz-test-${randomUUID().slice(0, 8)}@example.com`;
   const password = `T-${randomUUID()}`;
@@ -37,7 +40,7 @@ export async function makeUser(role: 'setter' | 'player' | null, name?: string):
     const { error: e2 } = await a.from('qz_profiles').insert({ user_id: id, display_name: display, role });
     if (e2) throw e2;
   }
-  return { id, email, password, client: await signedIn(email, password) };
+  return { id, email, password, client: signIn ? await signedIn(email, password) : anon() };
 }
 
 export const SOURCE =
