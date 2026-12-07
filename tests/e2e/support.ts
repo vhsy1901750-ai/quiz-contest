@@ -31,6 +31,13 @@ export async function deleteUsers(): Promise<void> {
   while (created.length) await a.auth.admin.deleteUser(created.pop()!);
 }
 
+/** 한국 시각 datetime-local 값(YYYY-MM-DDTHH:mm). */
+export function kstLocal(d: Date): string {
+  return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(d).replace(' ', 'T');
+}
+
 export async function login(page: Page, u: E2EUser): Promise<void> {
   await page.goto('/');
   await page.getByTestId('login-email').fill(u.email);
