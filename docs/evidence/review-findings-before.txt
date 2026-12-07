@@ -1,0 +1,60 @@
+# 보안 리뷰어 지적 재현(고치기 전)
+실행 시각: 2026-12-07 23:39:10 KST
+$ git log -1 --oneline
+0126bce test: 보안 리뷰어 지적 3건 재현 시험(고치기 전)
+$ npx vitest run --project db tests/db/approve.test.ts -t "review"
+ RUN  v5.1.2 C:/quiz
+ ❯ |db| tests/db/approve.test.ts (19 tests | 4 failed | 14 skipped) 2799ms
+   × review #1: saving a source that drops an approved question evidence is blocked 183ms
+   × review #2: zero-width characters do not count as filled criterion or evidence_source 67ms
+   × review #2: evidence shorter than 5 characters is blocked 97ms
+   × review #3: a contest holds at most 100 questions 121ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |db| tests/db/approve.test.ts > review #1: saving a source that drops an approved question evidence is blocked
+AssertionError: 막혀야 하는데 성공함: expected null not to be null
+ ❯ expectBlocked tests/db/helpers.ts:97:40
+     95| /** DB 함수가 「막힘」으로 거절했는지 확인. */
+     96| export function expectBlocked(res: { error: { message?: string } | nul…
+     97|   expect(res.error, '막혀야 하는데 성공함').not.toBeNull();
+       |                                        ^
+     98|   expect(res.error!.message).toMatch(/^막힘/);
+     99| }
+ ❯ tests/db/approve.test.ts:149:3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+ FAIL  |db| tests/db/approve.test.ts > review #2: zero-width characters do not count as filled criterion or evidence_source
+AssertionError: 막혀야 하는데 성공함: expected null not to be null
+ ❯ expectBlocked tests/db/helpers.ts:97:40
+     95| /** DB 함수가 「막힘」으로 거절했는지 확인. */
+     96| export function expectBlocked(res: { error: { message?: string } | nul…
+     97|   expect(res.error, '막혀야 하는데 성공함').not.toBeNull();
+       |                                        ^
+     98|   expect(res.error!.message).toMatch(/^막힘/);
+     99| }
+ ❯ tests/db/approve.test.ts:167:3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+ FAIL  |db| tests/db/approve.test.ts > review #2: evidence shorter than 5 characters is blocked
+AssertionError: 막혀야 하는데 성공함: expected null not to be null
+ ❯ expectBlocked tests/db/helpers.ts:97:40
+     95| /** DB 함수가 「막힘」으로 거절했는지 확인. */
+     96| export function expectBlocked(res: { error: { message?: string } | nul…
+     97|   expect(res.error, '막혀야 하는데 성공함').not.toBeNull();
+       |                                        ^
+     98|   expect(res.error!.message).toMatch(/^막힘/);
+     99| }
+ ❯ tests/db/approve.test.ts:174:3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+ FAIL  |db| tests/db/approve.test.ts > review #3: a contest holds at most 100 questions
+AssertionError: 막혀야 하는데 성공함: expected null not to be null
+ ❯ expectBlocked tests/db/helpers.ts:97:40
+     95| /** DB 함수가 「막힘」으로 거절했는지 확인. */
+     96| export function expectBlocked(res: { error: { message?: string } | nul…
+     97|   expect(res.error, '막혀야 하는데 성공함').not.toBeNull();
+       |                                        ^
+     98|   expect(res.error!.message).toMatch(/^막힘/);
+     99| }
+ ❯ tests/db/approve.test.ts:185:3
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed | 14 skipped (19)
+   Start at  23:39:16
+   Duration  3.68s (tests 85%, import 9%, transform 4%, setup 1%)
