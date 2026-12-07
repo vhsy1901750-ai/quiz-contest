@@ -1,0 +1,10 @@
+# 보안 리뷰어 지적 재현 시험(고친 뒤)
+실행 시각: 2026-12-07 23:41:04 KST
+$ git log -1 --oneline
+d320b72 fix(db): 보안 리뷰 지적 3건 수정(마이그레이션 0006)
+$ npx vitest run --project db tests/db/approve.test.ts -t "review"
+ RUN  v5.1.2 C:/quiz
+ Test Files  1 passed (1)
+      Tests  5 passed | 14 skipped (19)
+   Start at  23:41:10
+   Duration  2.43s (tests 89%, import 8%, transform 2%, setup 1%, worker 1%)
