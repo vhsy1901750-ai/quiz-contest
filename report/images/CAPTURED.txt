@@ -1,0 +1,12 @@
+﻿# report/images 캡처 기록
+찍은 시각: 2026-12-09 00:14 KST
+찍은 방법: 로컬 개발 서버(http://localhost:3200)를 NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA=<현재 커밋>으로 띄우고 tests/e2e/screenshots.spec.ts(CAPTURE=1)로 캡처. 시험 계정을 만들어 쓰고 지움.
+$ git log -1 --oneline
+9b668bf docs: 보고서 초안(공고 3.3절 항목 순서, 【직접】 표시는 학생이 채울 곳)
+
+- attempt-list-leave-count.png: 출제자의 응시 목록(화면 이탈 횟수 2, 5)
+- case-b-before-1-card-view.png: 사례 B 고치기 전, 승인을 누른 카드 근처(결과 글이 화면 밖)
+- case-b-before-2-top-view.png: 사례 B 고치기 전, 맨 위의 「막힘: 근거의 출처를 적어야 합니다.」
+- case-b-before-3-full-page.png: 사례 B 고치기 전, 전체 화면
+- leaderboard-anon.png: 외부인이 보는 순위표(동점 1, 1, 지각 제출 제외)
+왼쪽 아래 N 표시는 Next.js 개발 서버 표시(로컬에서 찍었음을 뜻함).
