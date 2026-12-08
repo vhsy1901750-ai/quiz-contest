@@ -52,3 +52,6 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# Playwright MCP 세션이 만드는 파일
+/.playwright-mcp/
