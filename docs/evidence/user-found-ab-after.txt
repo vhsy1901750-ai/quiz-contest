@@ -1,0 +1,17 @@
+﻿# 사용자가 찾은 화면 결함 A, B 재현 시험(고친 뒤, 배포 앱)
+실행 시각: 2026-12-09 00:53:19 KST
+대상: https://quiz-contest-sage.vercel.app (build-sha b8a59e3)
+$ git log -1 --oneline
+b8a59e3 fix: 막혀도 입력값 유지(대회 열기, 문항 넣기), 승인 결과 글을 화면 위쪽에 고정
+$ BASE_URL=https://quiz-contest-sage.vercel.app npx playwright test tests/e2e/home.spec.ts tests/e2e/setter.spec.ts -g "case A|case B|blocked question save"
+Running 3 tests using 1 worker
+node.exe : (node:50348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:50348) Wa... env being set.:String) [], RemoteException
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\home.spec.ts:91:1 › blocked contest save keeps what the setter typed (case A) (7.9s)
+  ok 2 tests\e2e\setter.spec.ts:100:1 › blocked approve shows its result where the setter is looking (case B) (13.5s)
+  ok 3 tests\e2e\setter.spec.ts:115:1 › blocked question save keeps what the setter typed (8.1s)
+  3 passed (32.1s)

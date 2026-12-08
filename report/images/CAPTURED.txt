@@ -10,3 +10,10 @@ $ git log -1 --oneline
 - case-b-before-3-full-page.png: 사례 B 고치기 전, 전체 화면
 - leaderboard-anon.png: 외부인이 보는 순위표(동점 1, 1, 지각 제출 제외)
 왼쪽 아래 N 표시는 Next.js 개발 서버 표시(로컬에서 찍었음을 뜻함).
+
+추가 캡처: 2026-12-09 00:54 KST, 같은 방법, 고친 판
+$ git log -1 --oneline
+b8a59e3 fix: 막혀도 입력값 유지(대회 열기, 문항 넣기), 승인 결과 글을 화면 위쪽에 고정
+- case-a-after-1-before-save.png: 사례 A 고친 뒤, 저장 전 입력
+- case-a-after-2-blocked-values-kept.png: 사례 A 고친 뒤, 막혀도 입력값이 남음
+- case-b-after-card-view.png: 사례 B 고친 뒤, 카드 근처에서 막힘 글이 화면 위쪽에 고정되어 보임

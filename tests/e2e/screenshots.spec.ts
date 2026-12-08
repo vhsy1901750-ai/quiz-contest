@@ -58,6 +58,45 @@ test('사례 B 고치기 전: 승인이 막혀도 결과 글이 카드 근처에
   await page.screenshot({ path: `${dir}/case-b-before-3-full-page.png`, fullPage: true });
 });
 
+test('사례 A 고친 뒤: 대회 저장이 막혀도 입력값이 남음', async ({ page }) => {
+  const s = await createUser('setter', '시험출제자');
+  await login(page, s);
+  await page.goto('/contests/new');
+  const fmt = (d: Date) =>
+    new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      .format(d).replace(' ', 'T');
+  const starts = new Date(Date.now() + 30 * 60_000);
+  await page.getByTestId('contest-title').fill('제주');
+  await page.getByTestId('contest-starts').fill(fmt(starts));
+  await page.getByTestId('contest-ends').fill(fmt(new Date(starts.getTime() + 2 * 60_000)));
+  await page.getByTestId('source-text').fill('제주도는 대한민국에서 가장 큰 섬이다. 면적은 약 1850제곱킬로미터이다.');
+  await page.screenshot({ path: `${dir}/case-a-after-1-before-save.png`, fullPage: true });
+  await page.getByTestId('contest-save').click();
+  await expect(page.getByTestId('result')).toHaveText(/^막힘/);
+  await page.screenshot({ path: `${dir}/case-a-after-2-blocked-values-kept.png`, fullPage: true });
+});
+
+test('사례 B 고친 뒤: 승인이 막히면 카드 근처에서 결과 글이 바로 보임', async ({ page }) => {
+  const s = await createUser('setter', '시험출제자');
+  const { id } = await createContest(s.id, { title: '승인 결과 캡처 대회', startsInMin: 60 });
+  await login(page, s);
+  await page.goto(`/contests/${id}`);
+  await page.getByTestId('question-body').fill('한라산의 높이는?');
+  await page.getByTestId('question-choice-1').fill('1947미터');
+  await page.getByTestId('question-choice-2').fill('1708미터');
+  await page.getByTestId('question-choice-3').fill('1915미터');
+  await page.getByTestId('question-choice-4').fill('2744미터');
+  await page.getByTestId('question-correct').fill('1');
+  await page.getByTestId('question-evidence').fill('높이는 1947미터이다.');
+  await page.getByTestId('question-save').click();
+  const card = page.locator('[data-card]').filter({ hasText: '한라산의 높이는?' });
+  await card.getByTestId('question-approve').click();
+  await expect(page.getByTestId('result')).toHaveText(/^막힘: 근거의 출처/);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByTestId('result')).toBeInViewport();
+  await page.screenshot({ path: `${dir}/case-b-after-card-view.png` });
+});
+
 test('외부인이 보는 순위표', async ({ page }) => {
   const s = await createUser('setter', '시험출제자');
   const p1 = await createUser('player', '시험응시자1');

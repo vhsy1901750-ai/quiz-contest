@@ -134,6 +134,22 @@ erDiagram
 
 > 주의: 사례 1~3은 학생이 요청한 보안 리뷰에서 **서브에이전트가 찾은** 것이고, 사례 4~5는 **클로드가 시험을 돌리다 스스로 발견**한 것이다. 공고는 「리뷰어 에이전트나 스킬의 지적을 인용한 것만으로는 증거로 인정하지 않는다」고 하므로, 사례마다 직접 실행한 출력 원문(나.)을 함께 붙였다. 【직접: 학생이 스스로 찾은 사례가 있으면 그것을 맨 앞에 둔다】
 
+### 사례 A(학생이 직접 찾음). 대회 저장이 막히면 입력한 값이 모두 지워짐
+
+- 틀린 곳: `app/contests/new/ContestForm.tsx`(`<form action>`으로 제출), `components/setter/SetterPanel.tsx`의 문항 넣기 양식(같은 방식). React 19는 `<form action>` 제출이 끝나면 입력 칸을 비운다.
+- 발견: 대회 길이를 6분보다 짧게 넣고 저장하자 「막힘」과 함께 이름, 시각, 자료가 모두 지워짐(2026-12-08 23:5x, 배포 앱)
+- 가. 커밋 `3597eac`(대회 열기 양식을 만든 판). 【직접: 발견한 대화 화면 캡처, 세션 이름과 시각】
+- 나. 【직접】 배포 앱 캡처 2장(저장 전: 「제주」, 11:55~11:57, 자료 입력 / 저장 후: 막힘, 칸 모두 빔. 둘 다 build-sha `9b668bf`). 재현 시험 실패 출력 `docs/evidence/user-found-ab-before.txt`(`git log -1` = `14ddaca`, `Expected: "제주" Received: ""`)
+- 다. 고친 커밋 `b8a59e3`(onSubmit으로 바꿈). 고친 뒤 배포 앱 시험 통과 `docs/evidence/user-found-ab-after.txt`, 고친 뒤 화면 `report/images/case-a-after-*.png`
+
+### 사례 B(학생이 직접 찾음). 승인이 막혀도 아무 반응이 없는 것처럼 보임
+
+- 틀린 곳: `components/setter/SetterPanel.tsx` 54행(고치기 전 판). 결과 글(result)이 출제자 영역 맨 위에만 있어, 아래쪽 초안 카드에서 승인을 누르면 「막힘」 글이 화면 밖에 뜸
+- 발견: 근거의 출처를 비운 초안을 승인하자 변화가 없어 보임(2026-12-08 23:0x, 배포 앱). DB 조회로 출처가 비어 승인이 막혔음을 확인
+- 가. 커밋 `29d8a36`(출제자 영역을 만든 판). 【직접: 대화 화면 캡처, 세션 이름과 시각】
+- 나. 캡처모음 26번째(승인 눌러도 변화 없음, build-sha `9b668bf`), `report/images/case-b-before-*.png`(로컬, 커밋 `9b668bf`), 재현 시험 실패 출력 `docs/evidence/user-found-ab-before.txt`(`viewport ratio 0`)
+- 다. 고친 커밋 `b8a59e3`(결과 글을 화면 위쪽에 고정). 고친 뒤 화면 `report/images/case-b-after-card-view.png`
+
 ### 사례 1. 승인한 뒤 자료를 바꾸면 근거가 자료에 없는 승인 문항이 남음
 
 - 틀린 곳: `supabase/migrations/0002_setter_fns.sql` 136행 `qz_save_source`(자료 저장 때 승인 문항의 근거를 다시 검사하지 않음)
