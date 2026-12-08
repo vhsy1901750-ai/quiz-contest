@@ -1,14 +1,26 @@
 // 2026-12-07 22:48 KST
 'use client';
 
-import { useActionState } from 'react';
+import { useState, useTransition, type FormEvent } from 'react';
 import ResultBox from '@/components/ResultBox';
-import { createContestAction, type ResultState } from './actions';
+import { createContestAction } from './actions';
 
 export default function ContestForm() {
-  const [state, formAction, pending] = useActionState<ResultState, FormData>(createContestAction, { result: '' });
+  const [result, setResult] = useState('');
+  const [pending, startTransition] = useTransition();
+
+  // <form action>을 쓰면 React가 제출 뒤 입력 칸을 비운다. 막혔을 때 입력값을 지키려고 onSubmit으로 보낸다.
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(async () => {
+      const r = await createContestAction({ result: '' }, fd);
+      if (r) setResult(r.result);
+    });
+  }
+
   return (
-    <form action={formAction} className="space-y-3">
+    <form onSubmit={onSubmit} className="space-y-3">
       <label className="block">
         대회 이름
         <input data-testid="contest-title" name="title" required maxLength={100} className="ml-2 w-80 border px-2 py-1" />
@@ -29,7 +41,7 @@ export default function ContestForm() {
       <button data-testid="contest-save" type="submit" disabled={pending} className="rounded bg-black px-3 py-1 text-white">
         대회 저장
       </button>
-      <ResultBox text={state.result} />
+      <ResultBox text={result} />
     </form>
   );
 }

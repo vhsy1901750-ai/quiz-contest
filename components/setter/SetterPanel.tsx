@@ -51,7 +51,10 @@ export default function SetterPanel({ contestId, started, source, questions, aiD
 
   return (
     <section className="space-y-6">
-      <ResultBox text={result} />
+      {/* 결과 글은 화면 위쪽에 붙여, 아래쪽 카드에서 승인을 눌러도 바로 보이게 한다. */}
+      <div className="sticky top-0 z-20 bg-white">
+        <ResultBox text={result} />
+      </div>
 
       <div className="space-y-2 rounded border p-4">
         <h2 className="text-lg font-semibold">대회 자료</h2>
@@ -102,12 +105,15 @@ export default function SetterPanel({ contestId, started, source, questions, aiD
       {!started && (
         <form
           key={formKey}
-          action={(fd) =>
+          onSubmit={(e) => {
+            // <form action>은 제출 뒤 입력 칸을 비우므로, 막혔을 때 입력값을 지키려고 onSubmit을 쓴다.
+            e.preventDefault();
+            const fd = new FormData(e.currentTarget);
             run(() => saveQuestion(contestId, editing?.id ?? null, fd), () => {
               setEditing(null);
               setFormKey((k) => k + 1);
-            })
-          }
+            });
+          }}
           className="space-y-2 rounded border p-4"
         >
           <h2 className="text-lg font-semibold">{editing ? '초안 고치기' : '문항 넣기(4지선다)'}</h2>
