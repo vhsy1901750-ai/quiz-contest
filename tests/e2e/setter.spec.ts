@@ -97,6 +97,34 @@ test('ai-draft either creates drafts or shows 실패 and points to the manual fo
   }
 });
 
+test('blocked approve shows its result where the setter is looking (case B)', async ({ page }) => {
+  const s = await createUser('setter', '결과위치출제자');
+  const { id } = await createContest(s.id);
+  await page.setViewportSize({ width: 900, height: 700 });
+  await login(page, s);
+  await page.goto(`/contests/${id}`);
+  await fillQuestion(page, '출처 없는 문항', { source: '' });
+  const btn = approveOf(page, '출처 없는 문항');
+  await btn.scrollIntoViewIfNeeded();
+  await btn.click();
+  await expect(page.getByTestId('result')).toHaveText(/^막힘: 근거의 출처/);
+  await expect(btn).toBeInViewport();
+  await expect(page.getByTestId('result')).toBeInViewport();
+});
+
+test('blocked question save keeps what the setter typed', async ({ page }) => {
+  const s = await createUser('setter', '문항유지출제자');
+  const { id } = await createContest(s.id);
+  await login(page, s);
+  await page.goto(`/contests/${id}`);
+  const longBody = '가'.repeat(1001); // 1000자를 넘어 DB가 막음
+  await fillQuestion(page, longBody);
+  await expect(page.getByTestId('result')).toHaveText(/^막힘: 본문/);
+  await expect(page.getByTestId('question-body')).toHaveValue(longBody);
+  await expect(page.getByTestId('question-choice-1')).toHaveValue('1947미터');
+  await expect(page.getByTestId('question-evidence-source')).toHaveValue('시험 자료');
+});
+
 test('after start, question form and approve buttons are hidden', async ({ page }) => {
   const s = await createUser('setter', '시작출제자');
   const { id } = await createContest(s.id, { startsInMin: -1, approved: 5, drafts: 1 });

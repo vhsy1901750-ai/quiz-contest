@@ -88,6 +88,24 @@ test('creating contest with start in the past shows 막힘', async ({ page }) =>
   await expect(page.getByTestId('result')).toHaveText(/^막힘/);
 });
 
+test('blocked contest save keeps what the setter typed (case A)', async ({ page }) => {
+  const s = await createUser('setter', '입력유지출제자');
+  await login(page, s);
+  await page.goto('/contests/new');
+  const starts = new Date(Date.now() + 30 * 60_000);
+  const ends = new Date(starts.getTime() + 2 * 60_000); // 6분보다 짧아 막힘
+  await page.getByTestId('contest-title').fill('제주');
+  await page.getByTestId('contest-starts').fill(kstLocal(starts));
+  await page.getByTestId('contest-ends').fill(kstLocal(ends));
+  await page.getByTestId('source-text').fill('제주도는 대한민국에서 가장 큰 섬이다.');
+  await page.getByTestId('contest-save').click();
+  await expect(page.getByTestId('result')).toHaveText(/^막힘: 대회 길이/);
+  await expect(page.getByTestId('contest-title')).toHaveValue('제주');
+  await expect(page.getByTestId('contest-starts')).toHaveValue(kstLocal(starts));
+  await expect(page.getByTestId('contest-ends')).toHaveValue(kstLocal(ends));
+  await expect(page.getByTestId('source-text')).toHaveValue('제주도는 대한민국에서 가장 큰 섬이다.');
+});
+
 test('player opening /contests/new sees 막힘 or no form', async ({ page }) => {
   const p = await createUser('player', '응시자을');
   await login(page, p);
