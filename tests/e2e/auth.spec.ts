@@ -38,6 +38,31 @@ test('wrong password shows a message and stays logged out', async ({ page }) => 
   await expect(page.getByTestId('logout')).toHaveCount(0);
 });
 
+test('wrong password keeps the typed email', async ({ page }) => {
+  const u = await createUser('player', '이메일유지응시자');
+  await page.goto('/');
+  await page.getByTestId('login-email').fill(u.email);
+  await page.getByTestId('login-password').fill('wrong-password');
+  await page.getByTestId('login-submit').click();
+  await expect(page.getByText('로그인하지 못했습니다')).toBeVisible();
+  await expect(page.getByTestId('login-email')).toHaveValue(u.email);
+});
+
+test('blocked role choice keeps the typed name and role', async ({ page }) => {
+  const u = await createUser(null, '');
+  await page.goto('/');
+  await page.getByTestId('login-email').fill(u.email);
+  await page.getByTestId('login-password').fill(u.password);
+  await page.getByTestId('login-submit').click();
+  await page.waitForURL('**/onboarding');
+  await page.getByLabel('이름').fill('   '); // 공백만이라 DB가 막음
+  await page.getByLabel('응시자').check();
+  await page.getByRole('button', { name: '역할 정하기' }).click();
+  await expect(page.getByText('막힘: 이름을')).toBeVisible();
+  await expect(page.getByLabel('이름')).toHaveValue('   ');
+  await expect(page.getByLabel('응시자')).toBeChecked();
+});
+
 test('github button leads to github.com authorization', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('login-github').click();
