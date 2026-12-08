@@ -1,0 +1,153 @@
+﻿# 사용자가 찾은 화면 결함 A, B 재현 시험(고치기 전)
+실행 시각: 2026-12-09 00:41:33 KST (시험 실행은 커밋 직전)
+$ git log -1 --oneline
+14ddaca test: 사용자가 찾은 화면 결함 재현 시험(고치기 전)
+$ npx playwright test tests/e2e/home.spec.ts tests/e2e/setter.spec.ts -g "case A|case B|blocked question save"
+(긴 본문 1001자 줄은 줄였음)
+node.exe : [WebServer] (node:16048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([WebServer] (no... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:48016) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:53188) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 3 tests using 1 worker
+
+(node:48728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\home.spec.ts:91:1 › blocked contest save keeps what the setter typed (case A) (11.4s)
+(node:48232) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:41880) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:52924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 tests\e2e\setter.spec.ts:100:1 › blocked approve shows its result where the setter is looking (case B) (14.5s)
+(node:51760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:52636) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 tests\e2e\setter.spec.ts:115:1 › blocked question save keeps what the setter typed (11.4s)
+
+
+  1) tests\e2e\home.spec.ts:91:1 › blocked contest save keeps what the setter typed (case A) ───────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByTestId('contest-title')
+    Expected: "제주"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByTestId('contest-title') with timeout 5000ms
+      - waiting for getByTestId('contest-title')
+        14 × locator resolved to <input required="" name="title" maxlength="100" data-testid="contest-title" class="ml-2 w-80 border px-2 py-1"/>
+           - unexpected value ""
+
+
+      101 |   await page.getByTestId('contest-save').click();
+      102 |   await expect(page.getByTestId('result')).toHaveText(/^막힘: 대회 길이/);
+    > 103 |   await expect(page.getByTestId('contest-title')).toHaveValue('제주');
+          |                                                   ^
+      104 |   await expect(page.getByTestId('contest-starts')).toHaveValue(kstLocal(starts));
+      105 |   await expect(page.getByTestId('contest-ends')).toHaveValue(kstLocal(ends));
+      106 |   await expect(page.getByTestId('source-text')).toHaveValue('제주도는 대한민국에서 가장 큰 섬이다.');
+        at C:\quiz\tests\e2e\home.spec.ts:103:51
+
+    Error Context: test-results\home-blocked-contest-save--e1f47-at-the-setter-typed-case-A-\error-context.md
+
+    Error Context: test-results\home-blocked-contest-save--e1f47-at-the-setter-typed-case-A-\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\home-blocked-contest-save--e1f47-at-the-setter-typed-case-A-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\home-blocked-contest-save--e1f47-at-the-setter-typed-case-A-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) tests\e2e\setter.spec.ts:100:1 › blocked approve shows its result where the setter is looking (case B) 
+
+    Error: expect(locator).toBeInViewport() failed
+
+    Locator:  getByTestId('result')
+    Expected: in viewport
+    Received: viewport ratio 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeInViewport" getByTestId('result') with timeout 5000ms
+      - waiting for getByTestId('result')
+        13 × locator resolved to <p role="status" data-testid="result" class="rounded border p-2 border-red-400 text-red-700">막힘: 근거의 출처를 적어야 합니다.</p>
+           - unexpected value "viewport ratio 0"
+
+
+      110 |   await expect(page.getByTestId('result')).toHaveText(/^막힘: 근거의 출처/);
+      111 |   await expect(btn).toBeInViewport();
+    > 112 |   await expect(page.getByTestId('result')).toBeInViewport();
+          |                                            ^
+      113 | });
+      114 |
+      115 | test('blocked question save keeps what the setter typed', async ({ page }) => {
+        at C:\quiz\tests\e2e\setter.spec.ts:112:44
+
+    Error Context: test-results\setter-blocked-approve-sho-1eb96-e-setter-is-looking-case-B-\error-context.md
+
+    Error Context: test-results\setter-blocked-approve-sho-1eb96-e-setter-is-looking-case-B-\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\setter-blocked-approve-sho-1eb96-e-setter-is-looking-case-B-\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\setter-blocked-approve-sho-1eb96-e-setter-is-looking-case-B-\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) tests\e2e\setter.spec.ts:115:1 › blocked question save keeps what the setter typed ────────────
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByTestId('question-body')
+    Expected: "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByTestId('question-body') with timeout 5000ms
+      - waiting for getByTestId('question-body')
+        13 × locator resolved to <textarea rows="2" name="body" required="" class="w-full border p-2" data-testid="question-body"></textarea>
+           - unexpected value ""
+
+
+      121 |   await fillQuestion(page, longBody);
+      122 |   await expect(page.getByTestId('result')).toHaveText(/^막힘: 본문/);
+    > 123 |   await expect(page.getByTestId('question-body')).toHaveValue(longBody);
+          |                                                   ^
+      124 |   await expect(page.getByTestId('question-choice-1')).toHaveValue('1947미터');
+      125 |   await expect(page.getByTestId('question-evidence-source')).toHaveValue('시험 자료');
+      126 | });
+        at C:\quiz\tests\e2e\setter.spec.ts:123:51
+
+    Error Context: test-results\setter-blocked-question-save-keeps-what-the-setter-typed\error-context.md
+
+    Error Context: test-results\setter-blocked-question-save-keeps-what-the-setter-typed\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\setter-blocked-question-save-keeps-what-the-setter-typed\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\setter-blocked-question-save-keeps-what-the-setter-typed\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    tests\e2e\home.spec.ts:91:1 › blocked contest save keeps what the setter typed (case A) ────────
+    tests\e2e\setter.spec.ts:100:1 › blocked approve shows its result where the setter is looking (case B) 
+    tests\e2e\setter.spec.ts:115:1 › blocked question save keeps what the setter typed ─────────────
