@@ -1,0 +1,51 @@
+# 2026-12-09 19:58 KST
+# 사례 4, 5: 클로드가 만든 시험이 처음 실행에서 실패한 출력 원문.
+# 출처: 「기말 과제 계획 및 진행」 세션의 대화 기록(도구 출력)에서 그대로 옮김. 줄임표(…)도 원문 그대로.
+# 사례 4의 틀린 판은 커밋 60868a9(12-07 21:55)로 남아 있다. 사례 5는 고치기 전 판을 커밋하지 않았고, 아래 출력만 남아 있다.
+
+===== 사례 4. DB 시험(npm run test:db), 2026-12-07 21:56 KST, 커밋 60868a9 직후 =====
+   × runs under UTC like Vercel 16ms
+   × attempt_view of another player is blocked 472ms
+   × setter_questions and get_source: owner only 223ms
+   × cannot start with 4 or 21 approved questions 201ms
+   × second start blocked even without submit 204ms
+   × concurrent double start: exactly one succeeds 196ms
+   × question_order holds every approved question once with a permutation of 1..4 169ms
+   × submit scores correct answers using original numbering and stores responses 185ms
+   × submit with blanks counts blanks as wrong 194ms
+   × submit after 300s is late with score 0 185ms
+AuthApiError: Request rate limit reached
+ ❯ handleError node_modules/@supabase/auth-js/src/lib/fetch.ts:145:9
+ ❯ _handleRequest node_modules/@supabase/auth-js/src/lib/fetch.ts:239:5
+ ❯ _request node_modules/@supabase/auth-js/src/lib/fetch.ts:200:16
+ ❯ SupabaseAuthClient.signInWithPassword node_modules/@supabase/auth-js/src/GoTrueClient.ts:1243:15
+ ❯ signedIn tests/db/helpers.ts:20:21
+     18| export async function signedIn(email: string, password: string): Promi…
+     19|   const c = anon();
+     20|   const { error } = await c.auth.signInWithPassword({ email, password …
+고친 커밋: f7adc0b(12-07 21:57, 파일마다 사용자를 한 번 만들어 재사용)
+
+===== 사례 5-1. 화면 시험(tests/e2e/auth.spec.ts), 2026-12-07 22:36 KST =====
+exit 1
+    Error: expect(locator).toContainText(expected) failed
+    Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+  1 failed
+  6 passed (38.0s)
+고친 판이 들어간 커밋: 85533a3(12-07 22:37)
+
+===== 사례 5-2. 화면 시험(tests/e2e/home.spec.ts), 2026-12-07 22:43 KST =====
+  1) tests\e2e\home.spec.ts:8:1 › home lists 51 contests in all states without paging ──────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('contest-link').filter({ hasText: '목록 시험 1' })
+    Expected: 1
+    Received: 11
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('contest-link').filter({ hasText: '목록 시험 1' }) with timeout 5000ms
+      - waiting for getByTestId('contest-link').filter({ hasText: '목록 시험 1' })
+        13 × locator resolved to 11 elements
+           - unexpected value "11"
+고친 판이 들어간 커밋: 3597eac(12-07 22:45)
