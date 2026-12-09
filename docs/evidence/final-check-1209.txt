@@ -1,0 +1,94 @@
+﻿# 2026-12-09 23:26 KST
+# 제출 전 마지막 점검: DB 시험과 배포 앱 화면 시험 출력 원문
+
+===== DB 시험 =====
+실행 시각: 2026-12-09 23:05:10 KST
+$ git log -1 --oneline
+9887738 docs: 보고서 표지의 제출 일자를 2026-12-11로 고침(Word, PDF)
+$ npm run test:db
+
+> quiz-contest@0.1.0 test:db
+> vitest run --project db
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 C:/quiz
+
+
+ Test Files  5 passed (5)
+      Tests  68 passed (68)
+   Start at  23:05:13
+   Duration  28.66s (tests 95%, import 4%, setup 1%)
+
+
+===== 배포 앱 화면 시험 =====
+실행 시각: 2026-12-09 23:05:51 KST
+$ git log -1 --oneline
+9887738 docs: 보고서 표지의 제출 일자를 2026-12-11로 고침(Word, PDF)
+$ BASE_URL=https://quiz-contest-sage.vercel.app npm run test:e2e
+
+> quiz-contest@0.1.0 test:e2e
+> playwright test
+
+
+Running 40 tests using 1 worker
+
+(node:15532) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\auth.spec.ts:8:1 › logged-out home shows login fields, build-sha and submitter (6.0s)
+  ok  2 tests\e2e\auth.spec.ts:17:1 › /login also shows the login fields (1.3s)
+  ok  3 tests\e2e\auth.spec.ts:23:1 › email login shows logout; logout returns to login form (7.5s)
+  ok  4 tests\e2e\auth.spec.ts:31:1 › wrong password shows a message and stays logged out (3.3s)
+  ok  5 tests\e2e\auth.spec.ts:41:1 › wrong password keeps the typed email (3.3s)
+  ok  6 tests\e2e\auth.spec.ts:51:1 › blocked role choice keeps the typed name and role (5.9s)
+  ok  7 tests\e2e\auth.spec.ts:66:1 › github button leads to github.com authorization (2.9s)
+  ok  8 tests\e2e\auth.spec.ts:73:1 › user without profile is sent to onboarding, chooses role once (10.1s)
+  ok  9 tests\e2e\auth.spec.ts:89:1 › callback ignores an outside next address (762ms)
+[외부인 첫 화면] ① login-email, login-password, login-submit, login-github, contest-link, build-sha, submitter | ② 없음
+[출제자 첫 화면] ① logout, contest-new, contest-link, build-sha, submitter | ② 없음
+[대회 열기] ① contest-title, contest-starts, contest-ends, contest-save, source-text, build-sha, submitter | ② 없음
+[출제자 대회 화면(시작 전)] ① question-body, question-choice-1, question-choice-2, question-choice-3, question-choice-4, question-correct, question-save, source-text, source-save, ai-draft, question-criterion, question-evidence, question-evidence-source, result, build-sha, submitter | ② question-unapprove
+[응시 화면] ① attempt-question, answer-choice, submit-answers, build-sha, submitter | ② 없음
+[응시자1 대회 화면(제출 뒤)] ① my-answers, my-score, my-answer-row, my-choice, leaderboard-row, rank, name, score, elapsed, build-sha, submitter | ② 없음
+[외부인 대회 화면] ① leaderboard-row, rank, name, score, elapsed, build-sha, submitter | ② 없음
+[응시자1 대회 화면(공개 뒤)] ① my-answers, my-score, my-answer-row, my-choice, correct-choice, leaderboard-row, rank, name, score, elapsed, build-sha, submitter | ② 없음
+  ok 10 tests\e2e\grading-flow.spec.ts:31:1 › grading flow on real time (14.5m)
+  ok 11 tests\e2e\home.spec.ts:8:1 › home lists 51 contests in all states without paging (3.4s)
+  ok 12 tests\e2e\home.spec.ts:29:1 › anon and player see no contest-new (9.0s)
+  ok 13 tests\e2e\home.spec.ts:37:1 › setter creates contest with KST datetime-local input (12.2s)
+  ok 14 tests\e2e\home.spec.ts:62:1 › text input with +09:00 offset is accepted too (10.3s)
+  ok 15 tests\e2e\home.spec.ts:79:1 › creating contest with start in the past shows 막힘 (6.2s)
+  ok 16 tests\e2e\home.spec.ts:91:1 › blocked contest save keeps what the setter typed (case A) (7.1s)
+  ok 17 tests\e2e\home.spec.ts:109:1 › player opening /contests/new sees 막힘 or no form (4.2s)
+  ok 18 tests\e2e\player.spec.ts:19:1 › player starts, sees all questions on one page with 4 answer-choice inside each attempt-question, submits (12.4s)
+  ok 19 tests\e2e\player.spec.ts:37:1 › reload resumes the same attempt with the same order; contest page shows resume, not start-attempt (16.5s)
+  ok 20 tests\e2e\player.spec.ts:56:1 › leaving the tab increments leave count shown to player and in setter leave-count (18.3s)
+  ok 21 tests\e2e\player.spec.ts:73:1 › after 300s the attempt page still shows questions; submit → 지각, not on leaderboard (15.8s)
+  ok 22 tests\e2e\player.spec.ts:91:1 › my-answer-row has no answer words before reveal; correct-choice appears after reveal (16.7s)
+  ok 23 tests\e2e\player.spec.ts:116:1 › setter sees no start-attempt; anon sees no start-attempt (10.0s)
+  ok 24 tests\e2e\player.spec.ts:126:1 › start with too few approved questions shows 막힘 or no button (7.6s)
+  -  25 tests\e2e\screenshots.spec.ts:15:1 › 출제자의 응시 목록(화면 이탈 횟수)
+  -  26 tests\e2e\screenshots.spec.ts:33:1 › 사례 B 고치기 전: 승인이 막혀도 결과 글이 카드 근처에 보이지 않음
+  -  27 tests\e2e\screenshots.spec.ts:61:1 › 사례 A 고친 뒤: 대회 저장이 막혀도 입력값이 남음
+  -  28 tests\e2e\screenshots.spec.ts:79:1 › 사례 B 고친 뒤: 승인이 막히면 카드 근처에서 결과 글이 바로 보임
+  -  29 tests\e2e\screenshots.spec.ts:100:1 › 외부인이 보는 순위표
+  ok 30 tests\e2e\setter.spec.ts:25:1 › setter saves source, adds question, approves it via the card that shows its body (14.6s)
+  ok 31 tests\e2e\setter.spec.ts:43:1 › the form can be filled again for a second question (11.3s)
+  ok 32 tests\e2e\setter.spec.ts:56:1 › approve of rule-breaking draft shows 막힘 and question stays draft (15.2s)
+  ok 33 tests\e2e\setter.spec.ts:72:1 › result element is unique on the contest page (9.8s)
+AI result: 실패: AI 초안을 만들지 못했습니다. 아래 「문항 넣기」 칸에 문항을 직접 넣어 주세요. (원인: 요청 한도 초과(429))
+  ok 34 tests\e2e\setter.spec.ts:82:1 › ai-draft either creates drafts or shows 실패 and points to the manual form (9.4s)
+  ok 35 tests\e2e\setter.spec.ts:100:1 › blocked approve shows its result where the setter is looking (case B) (12.9s)
+  ok 36 tests\e2e\setter.spec.ts:115:1 › blocked question save keeps what the setter typed (7.8s)
+  ok 37 tests\e2e\setter.spec.ts:128:1 › after start, question form and approve buttons are hidden (7.0s)
+  ok 38 tests\e2e\setter.spec.ts:139:1 › non-owner setter and player see no setter controls or answers (6.9s)
+  ok 39 tests\e2e\setter.spec.ts:150:1 › owner sees attempt list with leave-count (8.0s)
+  ok 40 tests\e2e\setter.spec.ts:161:1 › anon sees leaderboard rows with numbers only (3.2s)
+
+  Slow test file: tests\e2e\grading-flow.spec.ts (14.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  5 skipped
+  35 passed (19.7m)
+
